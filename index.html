@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drogger取説くん</title>
+<meta name="claude:search" content="GNSS受信機Drogger（RWS.DC）のスタティック観測用取扱説明アプリ「Drogger取説くん」。章を選び、動画から切り出した画面写真付きの手順を1枚ずつスワイプして確認する。据付、Drogger GPSアプリでの観測、Drogger Processorのインストール、パラメータファイル、RINEX変換、証明書を収録。">
+<meta name="theme-color" content="#1d4f91">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Drogger取説くん">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 現場で手袋のまま使える、落ち着いた実用手帳
+   COLOUR: 紺 #1d4f91、注意のオレンジ赤 #e0531f、衛星の黄 #f4a52a */
+:root{color-scheme:light dark;--bg:light-dark(#f3f6fa,#0e131b);--card:light-dark(#fff,#17202c);--ink:light-dark(#121c2a,#e6edf6);--mut:light-dark(#566477,#98a8bc);--g:#1d4f91;--gd:light-dark(#1d4f91,#7fb0ec);--r:#e0531f;--line:light-dark(#dbe3ee,#273445)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--g);color:#fff;display:flex;align-items:center;gap:8px;padding:10px 12px;min-height:56px}
+.top h1{margin:0;font-size:19px;font-weight:900;line-height:1.2;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ib{width:44px;height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.16);display:grid;place-items:center;cursor:pointer;flex:none}
+.ib svg{width:22px;height:22px}
+.ib[hidden]{display:none}
+.ib:focus-visible,.nb:focus-visible,.ch:focus-visible{outline:3px solid var(--r);outline-offset:2px}
+</style>
+<header class="top">
+  <button class="ib" id="back" hidden aria-label="目次へ戻る"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <h1 id="ttl">Drogger取説くん</h1>
+</header>
+
+<style>
+.home{max-width:760px;margin:0 auto;padding:16px 14px 40px}
+.hero{background:var(--g);color:#fff;border-radius:20px;padding:18px 18px 16px;position:relative;overflow:hidden;margin-bottom:16px}
+.hero h2{margin:0 0 4px;font-size:clamp(26px,7vw,36px);line-height:1.1;font-weight:900}
+.hero p{margin:0;font-size:15px;opacity:.92;max-width:30em}
+.hero .keys{position:absolute;right:-18px;bottom:-22px;width:120px;height:120px;opacity:.9}
+.hero .txt{position:relative;padding-right:90px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;position:relative;padding-right:96px}
+.flow a{background:rgba(255,255,255,.2);color:#fff;text-decoration:none;border-radius:999px;padding:0 14px;min-height:36px;display:inline-flex;align-items:center;font-size:14px;font-weight:700;border:1px solid rgba(255,255,255,.35)}
+.flow a::after{content:"›";margin-left:5px;opacity:.8}
+.flow a:active{background:rgba(255,255,255,.4)}
+.flow a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.list{display:grid;gap:10px}
+.ch{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;cursor:pointer;min-height:76px}
+.ch img{width:76px;height:54px;object-fit:cover;border-radius:8px;flex:none;background:var(--line)}
+.ch b{display:block;font-size:17px;line-height:1.3}
+.ch small{display:block;color:var(--mut);font-size:13px;line-height:1.4;margin-top:2px}
+.ch .n{font-size:13px;color:var(--gd);font-weight:900}
+.ch .go{margin-left:auto;color:var(--mut);flex:none}
+.warn{margin-top:16px;border-left:5px solid var(--r);background:var(--card);border-radius:12px;padding:12px 14px;font-size:15px}
+.warn b{color:var(--r)}
+.warn ul{margin:6px 0 0;padding-left:1.2em}
+.alert{display:flex;gap:12px;align-items:center;background:var(--r);color:#fff;border-radius:16px;padding:14px 16px;margin:0 0 16px;box-shadow:0 4px 0 #9a3510;animation:pulse 2.4s ease-in-out infinite}
+.alert svg{width:44px;height:44px;flex:none}
+.alert b{display:block;font-size:clamp(19px,5.4vw,24px);line-height:1.25;font-weight:900}
+.alert span{display:block;font-size:15px;font-weight:700;margin-top:2px}
+.alert .key{color:var(--ink)}
+@keyframes pulse{50%{box-shadow:0 4px 0 #9a3510,0 0 0 6px rgba(224,83,31,.25)}}
+.foot{color:var(--mut);font-size:13px;margin-top:14px}
+</style>
+<main id="home" class="home">
+  <section class="hero">
+    <svg class="keys" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#f4a52a"/><path d="M30 70 Q30 46 60 44 Q90 46 90 70Z" fill="#fff"/><rect x="30" y="68" width="60" height="7" rx="3" fill="#dfe8f4"/><rect x="53" y="75" width="14" height="16" fill="#1a1a1a"/><path d="M38 34q22-20 44 0M46 40q14-11 28 0" stroke="#1d4f91" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+    <div class="txt">
+      <h2>Drogger取説くん</h2>
+      <p>スタティック観測からRINEX作成まで、画面写真で1手順ずつ確認できます。</p>
+    </div>
+    <nav class="flow" aria-label="作業へ移動"><a href="#setup">据付</a><a href="#phone">スマホ接続</a><a href="#kansoku">観測</a><a href="#install">ソフト導入</a><a href="#param">パラメータ</a><a href="#rinex">RINEX変換</a><a href="#folder">RINEXの場所</a><a href="#cert">証明書</a></nav>
+  </section>
+  <div class="alert" role="note">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L1 21h22z" fill="#fff"/><path d="M12 9v5" stroke="#e0531f" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="17.5" r="1.4" fill="#e0531f"/></svg>
+    <div><b>アンテナ底面高を必ず入力</b><span>観測スタート時とRINEX変換時の2回確認！</span></div>
+  </div>
+  <div class="list" id="list"></div>
+  <div class="warn">
+    <b>現場でよく忘れること</b>
+    <ul>
+      <li>アンテナ底面高（標石からアンテナ底面まで）を測って入力する。</li>
+      <li>観測は「RAW → SD」の ▶ で開始、⏸ で終了。</li>
+      <li>パラメータファイルは毎年4月1日に新しいものを取り込む。</li>
+    </ul>
+  </div>
+  <p class="foot">写真はタップで拡大できます。左右にスワイプ、または下の「前へ」「次へ」で手順を進めます。<br>参考：YouTube「Drogger スタティック観測」（測量 オーエス）</p>
+</main>
+
+<style>
+.view{display:none;flex-direction:column;height:calc(100dvh - 56px)}
+.view.on{display:flex}
+.bar{display:flex;gap:4px;padding:8px 12px 0;max-width:900px;margin:0 auto;width:100%}
+.bar i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.bar i.d{background:var(--gd)}
+.track{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.track::-webkit-scrollbar{display:none}
+.step{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:12px 14px 20px}
+.step .in{max-width:760px;margin:0 auto}
+.ph{display:block;width:100%;padding:0;border:0;background:#222;border-radius:14px;overflow:hidden;cursor:zoom-in}
+.ph img{display:block;width:100%;height:auto;aspect-ratio:740/556;object-fit:contain;background:#fff}
+.step .k{color:var(--gd);font-weight:900;font-size:14px;margin:12px 0 0}
+.step h2{margin:2px 0 6px;font-size:clamp(21px,5.6vw,27px);line-height:1.25;text-wrap:balance}
+.step p{margin:0 0 8px;font-size:17px}
+.note{border-left:5px solid var(--r);background:var(--card);border-radius:10px;padding:10px 12px;font-weight:700;margin-top:8px}
+.note:not(.tip){background:var(--r);color:#fff;border-color:#9a3510;font-size:18px}
+.note.tip{border-color:var(--g);font-weight:500}
+.key{display:inline-block;background:var(--card);border:1px solid var(--line);border-bottom-width:3px;border-radius:7px;padding:0 7px;font-weight:700;font-size:15px;white-space:nowrap}
+.nav{display:flex;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card)}
+.nb{flex:1;min-height:52px;border-radius:14px;border:2px solid var(--g);background:transparent;font-weight:900;font-size:17px;cursor:pointer}
+.nb.p{background:var(--g);color:#fff}
+.nb:disabled{opacity:.35;cursor:default}
+.cnt{align-self:center;font-weight:900;font-size:15px;color:var(--mut);min-width:54px;text-align:center}
+</style>
+<section id="view" class="view" aria-live="polite">
+  <div class="bar" id="bar"></div>
+  <div class="track" id="track"></div>
+  <nav class="nav">
+    <button class="nb" id="prev">‹ 前へ</button>
+    <span class="cnt" id="cnt"></span>
+    <button class="nb p" id="next">次へ ›</button>
+  </nav>
+</section>
+
+<style>
+.lb{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.92);display:none;overflow:auto}
+.lb.on{display:block}
+.lb img{display:block;width:180%;max-width:none;margin:auto}
+@media(min-width:900px){.lb img{width:100%;max-width:1100px}}
+.lb button{position:fixed;top:12px;right:12px;width:48px;height:48px;border-radius:50%;border:0;background:#fff;color:#000;font-size:26px;font-weight:900;cursor:pointer}
+.lb p{position:fixed;bottom:12px;left:0;right:0;text-align:center;color:#fff;font-size:13px;margin:0;pointer-events:none}
+</style>
+<div class="lb" id="lb" role="dialog" aria-label="写真の拡大"><img id="lbi" alt=""><button id="lbx" aria-label="閉じる">×</button><p>横にスクロールして見られます</p></div>
+
+<script>
+{
+const K=s=>'<span class="key">'+s+'</span>';
+const C=[
+{id:'setup',t:'据付・受信機の電源ON',s:'三脚に据えてアンテナ底面高を測る',steps:[
+['据え付けてアンテナ底面高を測る','三脚を観測点上に据え、整準・求心してDrogger受信機を取り付けます。標石から<b>アンテナ底面</b>（写真の赤線）までの高さを測り、野帳に記録します。','d1-1','観測スタート時にこの値を入力します。','tip'],
+['受信機の電源を入れる','受信機下部（ネジ部の上）にある電源ボタンを押します。','d1-2']]},
+{id:'phone',t:'スマホの準備・受信機と接続',s:'Drogger GPSアプリで受信機につなぐ',steps:[
+['Drogger GPSを入れておく','Google Playで「Drogger GPS」（BizStation Corp.）をインストールしておきます。一度入れれば次回からは不要です。','d2-1'],
+['スマホの電源を入れる','スマホ側面の'+K('電源ボタン')+'を長押しして起動します。','d2-2'],
+['Drogger GPSを起動する','ホーム画面の「Drogger GPS」をタップします。','d2-3'],
+['受信機とスマホを接続','Select Deviceで受信機（RWS.DC03）を選び、右上の'+K('Start')+'をタップします。','d2-4','ボタンが「Stop」に変わり、Navigationに緯度・経度・衛星数が出れば接続完了。','tip']]},
+{id:'kansoku',t:'スタティック観測',s:'RAW → SD で観測データを保存',steps:[
+['観測スタート','Logging Controlの「<b>RAW → SD</b>」の'+K('▶')+'をタップします（SDカードに観測データを保存）。','d3-1'],
+['点名とアンテナ底面高を入力','セッション名・点番号・点名を入力し、受信機・アンテナ・S/Nを確認します。<b>アンテナ底面高</b>に据付時に測った値（例：1.635）、データ取得間隔（例：30秒）を入れて'+K('START')+'。','d3-2','アンテナ底面高の入力ミスは成果に直結します！','warn'],
+['観測終わり','所定の観測時間が過ぎたら、「RAW → SD」の'+K('⏸')+'をタップして記録を止めます。ボタンが ▶ に戻れば終了です。','d3-3']]},
+{id:'install',t:'解析ソフトのインストール',s:'Drogger Processor（パソコン）',steps:[
+['インストーラをダウンロード','パソコンで次のURLからDrogger Processorをダウンロードします。<br><span style="word-break:break-all;font-size:14px">https://www.bizstation.jp/DroggerGps/SetupDroggerProcessor.exe</span>','d4-1','一度入れれば次回からは不要です。','tip'],
+['「次へ」を押す','ダウンロードしたファイルを開き、InstallShieldウィザードで'+K('次へ(N) >')+'。','d4-2'],
+['使用許諾に同意する','「使用許諾契約の条項に同意します」を選び、'+K('次へ(N) >')+'。','d4-3'],
+['インストールする',K('インストール(I)')+'をクリックします。','d4-4'],
+['デスクトップにアイコン','完了するとデスクトップに「Drogger Processor」のアイコンができます。','d4-5']]},
+{id:'param',t:'パラメータファイルの取り込み',s:'セミダイナミック補正（毎年4月1日）',steps:[
+['パラメータファイルを取り込む','Drogger Processorを起動すると「セミダイナミック補正パラメータファイル」画面が出ます。「国土地理院のダウンロードページを開く」から最新のzipをダウンロードし、①'+K('…')+'でzipを指定、②'+K('インポート(I)')+'。','d5-1','毎年4月1日に新しいファイルの追加が必要。自動では取り込まれません。','warn']]},
+{id:'rinex',t:'RINEX変換',s:'RAWデータをドロップして変換',steps:[
+['RAWデータをドロップ','スマホのSDカードから観測データ（RAW）をパソコンへコピーし、Drogger Processorの「ここにRAWデータファイルをドロップできます」にドラッグ＆ドロップします。','d6-1'],
+['受信機とアンテナを選ぶ','「受信機とアンテナ」画面で、受信機とアンテナが正しいか確認します。違っていれば右の■ボタンで選び直します。','d6-2'],
+['アンテナ底面高を確認してNext','アンテナ底面高が観測時の値と合っているか確認し、'+K('Next')+'。','d6-3','観測時に入れた値と必ず照合！','warn'],
+['基準局としての利用','必要に応じて設定し、'+K('Next')+'を押します。','d6-4'],
+['変換完了','左上のセッション一覧にデータが追加されれば変換完了です。','d6-5']]},
+{id:'folder',t:'RINEXファイルの保存場所',s:'現場フォルダの「data」',steps:[
+['dataフォルダを開く','エクスプローラーで「ドキュメント ＞ Drogger_Processor ＞ （現場名） ＞ data」を開きます。<b>.obs</b>（観測データ）と<b>.nav</b>（航法データ）がRINEXファイルです。','d7-1','基線解析ソフトへの取り込みや提出にはこの2つを使います。','tip']]},
+{id:'cert',t:'添付する証明書',s:'アンテナ定数・測量機検定',steps:[
+['GNSSアンテナ定数証明書','アンテナの位相中心オフセットなどが記載された証明書です（写真は例）。','d8-1'],
+['GNSS測量機検定証明書','受信機とアンテナの検定証明書です。有効期限を確認して控えを保管しておきます（写真は例）。','d8-2']]}
+];
+const $=id=>document.getElementById(id);
+const home=$('home'),view=$('view'),track=$('track'),bar=$('bar'),ttl=$('ttl'),back=$('back'),prev=$('prev'),next=$('next'),cnt=$('cnt'),lb=$('lb'),lbi=$('lbi');
+let cur=null,idx=0;
+const store={get(k){try{return JSON.parse(localStorage.getItem('drogger:'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('drogger:'+k,JSON.stringify(v))}catch(e){}}};
+
+$('list').innerHTML=C.map((c,i)=>'<button class="ch" data-id="'+c.id+'"><img src="img/'+c.steps[Math.min(1,c.steps.length-1)][2]+'.jpg" alt="" loading="lazy"><span><span class="n">'+(i+1)+'章・'+c.steps.length+'手順</span><b>'+c.t+'</b><small>'+c.s+'</small></span><span class="go">›</span></button>').join('');
+$('list').addEventListener('click',e=>{const b=e.target.closest('.ch');if(b)location.hash=b.dataset.id});
+
+function open(c){
+  cur=c;ttl.textContent=C.indexOf(c)+1+'. '+c.t;back.hidden=false;home.style.display='none';view.classList.add('on');
+  track.innerHTML=c.steps.map((s,i)=>'<article class="step"><div class="in"><button class="ph" data-src="img/'+s[2]+'.jpg" aria-label="写真を拡大"><img src="img/'+s[2]+'.jpg" alt="'+s[0]+'の画面" '+(i>1?'loading="lazy"':'')+'></button><p class="k">手順 '+(i+1)+' / '+c.steps.length+'</p><h2>'+s[0]+'</h2><p>'+s[1]+'</p>'+(s[3]?'<div class="note'+(s[4]==='tip'?' tip':'')+'">'+s[3]+'</div>':'')+'</div></article>').join('');
+  bar.innerHTML=c.steps.map(()=>'<i></i>').join('');
+  const saved=(store.get('pos')||{})[c.id]||0;
+  idx=Math.min(saved,c.steps.length-1);
+  requestAnimationFrame(()=>{track.scrollLeft=idx*track.clientWidth;upd()});
+  window.scrollTo(0,0);
+}
+function close(){cur=null;ttl.textContent='Drogger取説くん';back.hidden=true;view.classList.remove('on');home.style.display='';track.innerHTML=''}
+function upd(){
+  if(!cur)return;const n=cur.steps.length;
+  cnt.textContent=(idx+1)+' / '+n;prev.disabled=idx===0;
+  next.textContent=idx===n-1?'目次へ':'次へ ›';
+  [...bar.children].forEach((b,i)=>b.classList.toggle('d',i<=idx));
+  const p=store.get('pos')||{};p[cur.id]=idx;store.set('pos',p);
+}
+function go(i){if(!cur)return;idx=Math.max(0,Math.min(cur.steps.length-1,i));track.children[idx].scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'});upd()}
+let t;track.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{const i=Math.round(track.scrollLeft/track.clientWidth);if(i!==idx){idx=i;upd()}},80)});
+prev.addEventListener('click',()=>go(idx-1));
+next.addEventListener('click',()=>{if(cur&&idx===cur.steps.length-1){const p=store.get('pos')||{};p[cur.id]=0;store.set('pos',p);location.hash='';close()}else go(idx+1)});
+back.addEventListener('click',()=>{location.hash='';close()});
+document.addEventListener('keydown',e=>{if(lb.classList.contains('on')){if(e.key==='Escape')lb.classList.remove('on');return}if(!cur)return;if(e.key==='ArrowRight'){go(idx+1);e.preventDefault()}if(e.key==='ArrowLeft'){go(idx-1);e.preventDefault()}});
+track.addEventListener('click',e=>{const b=e.target.closest('.ph');if(b){lbi.src=b.dataset.src;lb.classList.add('on');lb.scrollTo(lb.scrollWidth/4,0)}});
+$('lbx').addEventListener('click',()=>lb.classList.remove('on'));
+function route(){const h=location.hash.slice(1);const c=C.find(x=>x.id===h);if(c){if(cur!==c)open(c)}else if(cur)close()}
+window.addEventListener('hashchange',route);
+window.addEventListener('resize',()=>{if(cur)track.scrollLeft=idx*track.clientWidth});
+route();
+if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+const V='drogger-v1';
+const FILES=["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "img/d1-1.jpg", "img/d1-2.jpg", "img/d2-1.jpg", "img/d2-2.jpg", "img/d2-3.jpg", "img/d2-4.jpg", "img/d3-1.jpg", "img/d3-2.jpg", "img/d3-3.jpg", "img/d4-1.jpg", "img/d4-2.jpg", "img/d4-3.jpg", "img/d4-4.jpg", "img/d4-5.jpg", "img/d5-1.jpg", "img/d6-1.jpg", "img/d6-2.jpg", "img/d6-3.jpg", "img/d6-4.jpg", "img/d6-5.jpg", "img/d7-1.jpg", "img/d8-1.jpg", "img/d8-2.jpg"];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request).then(res=>{if(res.ok&&(e.request.url.startsWith(self.location.origin)||e.request.url.includes('fonts.g'))){const cp=res.clone();caches.open(V).then(c=>c.put(e.request,cp))}return res}).catch(()=>caches.match('index.html'))))});
