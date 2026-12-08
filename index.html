@@ -179,12 +179,12 @@ const home=$('home'),view=$('view'),track=$('track'),bar=$('bar'),ttl=$('ttl'),b
 let cur=null,idx=0;
 const store={get(k){try{return JSON.parse(localStorage.getItem('drogger:'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('drogger:'+k,JSON.stringify(v))}catch(e){}}};
 
-$('list').innerHTML=C.map((c,i)=>'<button class="ch" data-id="'+c.id+'"><img src="'+IMG[c.steps[Math.min(1,c.steps.length-1)][2]]+'" alt="" loading="lazy"><span><span class="n">'+(i+1)+'章・'+c.steps.length+'手順</span><b>'+c.t+'</b><small>'+c.s+'</small></span><span class="go">›</span></button>').join('');
+$('list').innerHTML=C.map((c,i)=>'<button class="ch" data-id="'+c.id+'"><img src="'+IMG[c.steps[Math.min(1,c.steps.length-1)][2]]+'" alt=""><span><span class="n">'+(i+1)+'章・'+c.steps.length+'手順</span><b>'+c.t+'</b><small>'+c.s+'</small></span><span class="go">›</span></button>').join('');
 $('list').addEventListener('click',e=>{const b=e.target.closest('.ch');if(b)location.hash=b.dataset.id});
 
 function open(c){
   cur=c;ttl.textContent=C.indexOf(c)+1+'. '+c.t;back.hidden=false;home.style.display='none';view.classList.add('on');
-  track.innerHTML=c.steps.map((s,i)=>'<article class="step"><div class="in"><button class="ph" data-src="'+IMG[s[2]]+'" aria-label="写真を拡大"><img src="'+IMG[s[2]]+'" alt="'+s[0]+'の画面" '+(i>1?'loading="lazy"':'')+'></button><p class="k">手順 '+(i+1)+' / '+c.steps.length+'</p><h2>'+s[0]+'</h2><p>'+s[1]+'</p>'+(s[3]?'<div class="note'+(s[4]==='tip'?' tip':'')+'">'+s[3]+'</div>':'')+'</div></article>').join('');
+  track.innerHTML=c.steps.map((s,i)=>'<article class="step"><div class="in"><button class="ph" data-src="'+IMG[s[2]]+'" aria-label="写真を拡大"><img src="'+IMG[s[2]]+'" alt="'+s[0]+'の画面"></button><p class="k">手順 '+(i+1)+' / '+c.steps.length+'</p><h2>'+s[0]+'</h2><p>'+s[1]+'</p>'+(s[3]?'<div class="note'+(s[4]==='tip'?' tip':'')+'">'+s[3]+'</div>':'')+'</div></article>').join('');
   bar.innerHTML=c.steps.map(()=>'<i></i>').join('');
   const saved=(store.get('pos')||{})[c.id]||0;
   idx=Math.min(saved,c.steps.length-1);
